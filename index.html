@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loading...</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+body{background:#000;color:#fff;overflow:hidden}
+
+/* الخلفية المتحركة */
+.bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+}
+.bg-grid{
+  position:absolute;inset:-50%;
+  background-image: 
+    linear-gradient(#ff00441a 1px, transparent 1px),
+    linear-gradient(90deg,#004D981a 1px, transparent 1px);
+  background-size:50px 50px;
+  animation:gridMove 20s linear infinite;
+}
+.bg-glow{
+  position:absolute;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle, #ff004433 0%, transparent 70%);
+  animation:glowMove1 15s ease-in-out infinite;
+}
+.bg-glow2{
+  position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle, #004D9833 0%, transparent 70%);
+  animation:glowMove2 18s ease-in-out infinite;
+}
+@keyframes gridMove{
+ 0%{transform:translate(0,0)}
+  100%{transform:translate(50px,50px)}
+}
+@keyframes glowMove1{
+ 0%,100%{top:10%;left:20%}
+ 50%{top:60%;left:70%}
+}
+@keyframes glowMove2{
+  0%,100%{bottom:10%;right:20%}
+ 50%{bottom:60%;right:70%}
+}
+
+/* شاشة التحميل */
+#loader{
+  position:fixed;inset:0;background:#000;z-index:999;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;
+  transition:opacity 1s;
+}
+.loader-bar{
+  width:320px;height:8px;background:#111;border-radius:10px;overflow:hidden;
+  border:1px solid #ff0044;
+}
+.loader-fill{
+  height:100%;width:0%;background:linear-gradient(90deg,#ff0044,#ffaa00);
+  animation:load 2.8s forwards;
+  box-shadow:0 0 25px #ff0044;
+}
+@keyframes load{to{width:100%}}
+#loaderText{color:#aaa;font-size:1.1rem;letter-spacing:2px}
+
+/* المحتوى الرئيسي */
+#main{
+  opacity:0;transition:opacity 1.2s;position:relative;z-index:2;
+  height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:radial-gradient(circle at 50% 40%,#2a000022 0%,#000 70%);
+}
+#main.show{opacity:1}
+
+/* شعار برشلونة مع توهج احمر وازرق */
+.logo{
+  width:120px;height:120px;margin-bottom:25px;
+  transform:scale(0) rotate(-180deg);
+  animation:logoIn 1s 0.2s forwards, glowPulse 2s 1.2s infinite;
+  filter:drop-shadow(0 0 30px #ff0044);
+}
+@keyframes logoIn{to{transform:scale(1) rotate(0deg)}}
+@keyframes glowPulse{
+  0%{filter:drop-shadow(0 0 20px #ff0044) drop-shadow(0 0 40px #ff0044)}
+  50%{filter:drop-shadow(0 0 20px #004D98) drop-shadow(0 0 40px #004D98)}
+ 100%{filter:drop-shadow(0 0 20px #ff0044) drop-shadow(0 0 40px #ff0044)}
+}
+
+/* ميسي عمك */
+.name{
+  font-size:4.5rem;font-weight:900;
+  background:linear-gradient(45deg,#ff0044,#ffdd00,#ff0044);
+  background-size:200% 200%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:gradient 2.5s ease infinite;
+  text-shadow:0 0 50px #ff0044aa, 0 0 100px #ff004466;
+  margin-bottom:30px;transform:scale(0);
+  animation:pop 0.8s 0.6s forwards, gradient 2.5s ease infinite;
+  white-space: nowrap;
+}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes gradient{
+ 0%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
+ 100%{background-position:0% 50%}
+}
+
+/* الكتابة حرف بحرف */
+.typing{
+  font-size:1.5rem;color:#eee;
+  border-left:4px solid #ffaa00;padding-right:15px;
+  min-height:50px;text-shadow:0 0 15px #ffaa0066;
+}
+.cursor{animation:blink 0.7s infinite}
+@keyframes blink{50%{border-color:transparent}}
+</style>
+</head>
+<body>
+
+<!-- الخلفية المتحركة -->
+<div class="bg">
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-glow2"></div>
+</div>
+
+<!-- شاشة التحميل -->
+<div id="loader">
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div id="loaderText">LOADING 0%</div>
+</div>
+
+<!-- المحتوى -->
+<div id="main">
+  <img src="https://upload.wikimedia.org/wikipedia/ar/4/47/FC_Barcelona_%28crest%29.svg" class="logo" alt="FC Barcelona">
+  <h1 class="name">ميسي عمك</h1>
+  <div class="typing"><span id="text"></span><span class="cursor">|</span></div>
+</div>
+
+<script>
+let load=0;
+const loaderText=document.getElementById('loaderText');
+const loader=document.getElementById('loader');
+const main=document.getElementById('main');
+
+// تحميل وهمي
+let loadInterval=setInterval(()=>{
+  load+=2;
+  loaderText.textContent=`LOADING ${load}%`;
+  if(load>=100){
+    clearInterval(loadInterval);
+    loader.style.opacity='0';
+    setTimeout(()=>{
+      loader.style.display='none';
+      main.classList.add('show');
+      setTimeout(startTyping, 500); 
+    },1200)
+  }
+},40)
+
+// الكتابة حرف بحرف
+const sentence="الاسطورة التاريخية لكرة القدم";
+let i=0;
+function startTyping(){
+  if(i<sentence.length){
+    document.getElementById('text').textContent+=sentence.charAt(i);
+    i++;
+    setTimeout(startTyping,100); 
+  }else{
+    document.querySelector('.cursor').style.display='none';
+  }
+}
+</script>
+
+</body>
+  </html>
